@@ -1,0 +1,426 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Student Result Management System — Lab 14 Capstone</title>
+  <meta name="description" content="Interactive Student Result Management System built with HTML, CSS, and JavaScript implementing Lab 14 Capstone requirements." />
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='8' fill='%23164e8a'/%3E%3Ctext x='16' y='21' text-anchor='middle' font-family='sans-serif' font-size='14' font-weight='700' fill='white'%3ESR%3C/text%3E%3C/svg%3E" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+  <div class="app-shell">
+    <!-- Header -->
+    <header class="app-header">
+      <div class="header-left">
+        <div class="brand-mark" aria-hidden="true">SR</div>
+        <div>
+          <h1 class="app-title">Student Result Management System</h1>
+          <p class="app-subtitle">Lab 14 Capstone &middot; HTML, CSS &amp; JavaScript</p>
+        </div>
+      </div>
+      <div class="header-actions">
+        <button type="button" id="btn-load-sample" class="btn btn-secondary">
+          Load Test Data
+        </button>
+        <button type="button" id="btn-clear-all" class="btn btn-ghost">
+          Clear All
+        </button>
+      </div>
+    </header>
+
+    <!-- Menu Navigation (Options 1–6 from Capstone Spec) -->
+    <nav class="menu-nav" aria-label="Main Menu">
+      <button type="button" class="menu-tab active" data-view="add" id="tab-add" aria-current="page">
+        <span class="menu-num">1</span>
+        <span>Add a student</span>
+      </button>
+      <button type="button" class="menu-tab" data-view="all" id="tab-all">
+        <span class="menu-num">2</span>
+        <span>Show all results</span>
+        <span class="menu-count" id="nav-record-count">0</span>
+      </button>
+      <button type="button" class="menu-tab" data-view="search" id="tab-search">
+        <span class="menu-num">3</span>
+        <span>Search a student</span>
+      </button>
+      <button type="button" class="menu-tab" data-view="summary" id="tab-summary">
+        <span class="menu-num">4</span>
+        <span>Class summary</span>
+      </button>
+      <button type="button" class="menu-tab" data-view="chart" id="tab-chart">
+        <span class="menu-num">5</span>
+        <span>Grade chart</span>
+      </button>
+      <button type="button" class="menu-tab menu-tab-exit" data-view="exit" id="tab-exit">
+        <span class="menu-num">6</span>
+        <span>Exit</span>
+      </button>
+    </nav>
+
+    <!-- Main Workspace -->
+    <main class="workspace">
+      <!-- Active View Panel -->
+      <section class="panel main-panel" aria-live="polite">
+        <!-- View 1: Add a Student -->
+        <div id="view-add" class="view active">
+          <div class="view-header">
+            <div>
+              <h2 class="view-title">Add a Student</h2>
+              <p class="view-desc">Enter a student's name and marks for Math, Physics, and English (0&ndash;100).</p>
+            </div>
+            <button type="button" id="btn-demo-invalid" class="btn btn-subtle">
+              Test Invalid Mark (140)
+            </button>
+          </div>
+
+          <form id="add-student-form" novalidate class="student-form">
+            <div class="form-group">
+              <label for="input-name" class="form-label">Student Name</label>
+              <input
+                type="text"
+                id="input-name"
+                class="form-input"
+                placeholder="e.g. Ali"
+                autocomplete="off"
+              />
+              <span class="field-error" id="error-name" role="alert"></span>
+            </div>
+
+            <div class="marks-grid">
+              <div class="form-group">
+                <label for="input-math" class="form-label">Math <span class="label-range">/ 100</span></label>
+                <input
+                  type="number"
+                  id="input-math"
+                  class="form-input mono-input"
+                  placeholder="0 – 100"
+                  step="any"
+                />
+                <span class="field-error" id="error-math" role="alert"></span>
+              </div>
+              <div class="form-group">
+                <label for="input-physics" class="form-label">Physics <span class="label-range">/ 100</span></label>
+                <input
+                  type="number"
+                  id="input-physics"
+                  class="form-input mono-input"
+                  placeholder="0 – 100"
+                  step="any"
+                />
+                <span class="field-error" id="error-physics" role="alert"></span>
+              </div>
+              <div class="form-group">
+                <label for="input-english" class="form-label">English <span class="label-range">/ 100</span></label>
+                <input
+                  type="number"
+                  id="input-english"
+                  class="form-input mono-input"
+                  placeholder="0 – 100"
+                  step="any"
+                />
+                <span class="field-error" id="error-english" role="alert"></span>
+              </div>
+            </div>
+
+            <!-- Live Calculation Preview -->
+            <div id="live-preview" class="preview-strip hidden" aria-label="Live result calculation">
+              <div class="preview-item">
+                <span class="preview-label">Percentage</span>
+                <span class="preview-value tabular" id="preview-pct">&mdash;</span>
+              </div>
+              <div class="preview-item">
+                <span class="preview-label">Grade</span>
+                <span class="badge" id="preview-grade">&mdash;</span>
+              </div>
+              <div class="preview-item">
+                <span class="preview-label">Status</span>
+                <span class="badge" id="preview-status">&mdash;</span>
+              </div>
+              <div class="preview-note" id="preview-note"></div>
+            </div>
+
+            <div class="form-feedback hidden" id="form-feedback" role="status"></div>
+
+            <div class="form-actions">
+              <button type="submit" id="btn-submit-student" class="btn btn-primary">
+                Add Student Record
+              </button>
+              <button type="button" id="btn-reset-form" class="btn btn-ghost">
+                Reset Form
+              </button>
+            </div>
+          </form>
+
+          <!-- Rule Reference -->
+          <div class="rules-bar">
+            <div class="rule-item">
+              <strong>Grades:</strong> A &ge; 80 &middot; B &ge; 70 &middot; C &ge; 60 &middot; D &ge; 50 &middot; F &lt; 50
+            </div>
+            <div class="rule-item">
+              <strong>Pass Rule:</strong> Percentage &ge; 50 <em>and</em> every mark &ge; 33
+            </div>
+          </div>
+        </div>
+
+        <!-- View 2: Show All Results -->
+        <div id="view-all" class="view">
+          <div class="view-header">
+            <div>
+              <h2 class="view-title">All Results</h2>
+              <p class="view-desc">Complete class ledger showing subject marks, percentage, grade, and pass/fail status.</p>
+            </div>
+            <span class="record-pill" id="all-record-pill">0 students</span>
+          </div>
+
+          <div id="all-empty" class="empty-state hidden">
+            <p class="empty-title">No records yet.</p>
+            <p class="empty-sub">Add a student using Option 1 or load the Lab 14 sample test data.</p>
+            <div class="empty-actions">
+              <button type="button" class="btn btn-primary" data-jump="add">Add a Student</button>
+              <button type="button" class="btn btn-secondary" id="btn-empty-load">Load Test Data</button>
+            </div>
+          </div>
+
+          <div id="all-table-wrap" class="table-wrap">
+            <table class="data-table">
+              <thead>
+                <tr>
+                  <th>Name</th>
+                  <th class="num">Math</th>
+                  <th class="num">Physics</th>
+                  <th class="num">English</th>
+                  <th class="num">Percentage</th>
+                  <th>Grade</th>
+                  <th>Status</th>
+                  <th class="actions-col"><span class="sr-only">Actions</span></th>
+                </tr>
+              </thead>
+              <tbody id="results-tbody"></tbody>
+            </table>
+          </div>
+        </div>
+
+        <!-- View 3: Search a Student -->
+        <div id="view-search" class="view">
+          <div class="view-header">
+            <div>
+              <h2 class="view-title">Search a Student</h2>
+              <p class="view-desc">Look up a student record by name (case-insensitive).</p>
+            </div>
+          </div>
+
+          <form id="search-form" class="search-form" novalidate>
+            <div class="search-input-row">
+              <input
+                type="text"
+                id="input-search"
+                class="form-input"
+                placeholder="Type a student name (e.g. Hina)"
+                autocomplete="off"
+              />
+              <button type="submit" id="btn-search" class="btn btn-primary">Search</button>
+            </div>
+            <div id="search-chips" class="chip-row" aria-label="Quick student suggestions"></div>
+          </form>
+
+          <div id="search-result" class="search-result">
+            <p class="muted-placeholder">Enter a student name above to inspect their result record.</p>
+          </div>
+        </div>
+
+        <!-- View 4: Class Summary -->
+        <div id="view-summary" class="view">
+          <div class="view-header">
+            <div>
+              <h2 class="view-title">Class Summary</h2>
+              <p class="view-desc">Aggregated class statistics, unique grades set, and grade distribution counts.</p>
+            </div>
+          </div>
+
+          <div id="summary-empty" class="empty-state hidden">
+            <p class="empty-title">No records yet.</p>
+            <p class="empty-sub">Add student records or load the Lab 14 sample data to compute the class summary.</p>
+          </div>
+
+          <div id="summary-content">
+            <div class="metrics-grid">
+              <div class="metric-card">
+                <span class="metric-label">Total Students</span>
+                <span class="metric-value tabular" id="sum-total">0</span>
+              </div>
+              <div class="metric-card">
+                <span class="metric-label">Class Average</span>
+                <span class="metric-value tabular" id="sum-average">0.0</span>
+              </div>
+              <div class="metric-card">
+                <span class="metric-label">Passed</span>
+                <span class="metric-value tabular text-pass" id="sum-passed">0</span>
+              </div>
+              <div class="metric-card">
+                <span class="metric-label">Failed</span>
+                <span class="metric-value tabular text-fail" id="sum-failed">0</span>
+              </div>
+            </div>
+
+            <div class="summary-split">
+              <div class="summary-block">
+                <h3 class="block-title">Rank Extremes</h3>
+                <div class="extreme-row">
+                  <span class="extreme-label">Highest</span>
+                  <span class="extreme-val tabular" id="sum-highest">&mdash;</span>
+                </div>
+                <div class="extreme-row">
+                  <span class="extreme-label">Lowest</span>
+                  <span class="extreme-val tabular" id="sum-lowest">&mdash;</span>
+                </div>
+                <div class="extreme-row">
+                  <span class="extreme-label">Grades Obtained (Set)</span>
+                  <span class="mono-inline" id="sum-grades-set">[]</span>
+                </div>
+              </div>
+
+              <div class="summary-block">
+                <h3 class="block-title">Grade Counts (Dictionary)</h3>
+                <div id="sum-grade-counts" class="grade-count-list"></div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- View 5: Grade Chart -->
+        <div id="view-chart" class="view">
+          <div class="view-header">
+            <div>
+              <h2 class="view-title">Grade Chart</h2>
+              <p class="view-desc">Distribution across grades A, B, C, D, and F generated using nested loops.</p>
+            </div>
+          </div>
+
+          <div id="chart-empty" class="empty-state hidden">
+            <p class="empty-title">No records yet.</p>
+            <p class="empty-sub">Add student records or load the sample data to visualize the grade chart.</p>
+          </div>
+
+          <div id="chart-content">
+            <div id="visual-chart" class="visual-chart" aria-label="Grade distribution bar chart"></div>
+            <div class="star-chart-box">
+              <div class="star-chart-label">CLI Star Output (1 <code>*</code> per student)</div>
+              <pre id="star-chart-pre" class="star-chart-pre"></pre>
+            </div>
+          </div>
+        </div>
+
+        <!-- View 6: Exit -->
+        <div id="view-exit" class="view">
+          <div class="exit-card">
+            <div class="exit-icon" aria-hidden="true">&#10003;</div>
+            <h2 class="exit-title">Program ended.</h2>
+            <p class="exit-desc" id="exit-summary-text">
+              Your session has finished cleanly. All current records remain saved in your browser.
+            </p>
+            <div class="exit-actions">
+              <button type="button" id="btn-restart" class="btn btn-primary">
+                Return to Menu
+              </button>
+              <button type="button" id="btn-exit-view-all" class="btn btn-secondary">
+                Inspect Saved Results
+              </button>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- Live Console Output Panel -->
+      <aside class="panel console-panel" aria-label="Exact Console Output">
+        <div class="console-header">
+          <div class="console-title-group">
+            <span class="console-dot" aria-hidden="true"></span>
+            <h2 class="console-title">Output Console</h2>
+          </div>
+          <div class="console-actions">
+            <button type="button" id="btn-copy-console" class="console-btn">Copy</button>
+            <button type="button" id="btn-clear-console" class="console-btn">Clear</button>
+          </div>
+        </div>
+        <pre id="console-output" class="console-body"></pre>
+      </aside>
+    </main>
+
+    <!-- Required Functions & Concepts Reference -->
+    <details class="concepts-details">
+      <summary class="concepts-summary">
+        Lab 14 Required Functions &amp; Concepts Mapping (JavaScript Implementation)
+      </summary>
+      <div class="concepts-body">
+        <table class="data-table compact-table">
+          <thead>
+            <tr>
+              <th>Function / Constant</th>
+              <th>Purpose</th>
+              <th>Concept Used</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td><code>SUBJECTS</code></td>
+              <td>Immutable list <code>["Math", "Physics", "English"]</code></td>
+              <td>Frozen Array (Tuple equivalent)</td>
+            </tr>
+            <tr>
+              <td><code>get_grade(percentage)</code></td>
+              <td>Returns A (&ge;80), B (&ge;70), C (&ge;60), D (&ge;50), or F</td>
+              <td><code>if / else if / else</code></td>
+            </tr>
+            <tr>
+              <td><code>calculate_percentage(marks, max_per_subject = 100)</code></td>
+              <td>Computes percentage across all subjects</td>
+              <td>Default parameter, arithmetic</td>
+            </tr>
+            <tr>
+              <td><code>get_status(marks, percentage)</code></td>
+              <td>Returns <code>Pass</code> only if percentage &ge; 50 and all marks &ge; 33</td>
+              <td>Nested <code>if</code>, logical check</td>
+            </tr>
+            <tr>
+              <td><code>read_marks(rawMarks)</code></td>
+              <td>Validates each mark is between 0 and 100</td>
+              <td><code>for</code> loop over <code>SUBJECTS</code>, <code>while</code> loop with <code>break</code></td>
+            </tr>
+            <tr>
+              <td><code>add_student(records, name, rawMarks)</code></td>
+              <td>Creates student object and pushes to records list</td>
+              <td>Array (list) &amp; Object (dictionary)</td>
+            </tr>
+            <tr>
+              <td><code>show_all(records)</code></td>
+              <td>Formats all student lines or <code>No records yet.</code></td>
+              <td>Loop, conditional check</td>
+            </tr>
+            <tr>
+              <td><code>search_student(records, query)</code></td>
+              <td>Finds student record by name or <code>Student not found.</code></td>
+              <td>Loop, string comparison</td>
+            </tr>
+            <tr>
+              <td><code>class_summary(records)</code></td>
+              <td>Computes total, average, extremes, pass/fail, grade counts</td>
+              <td><code>Set</code> &amp; Object (dictionary)</td>
+            </tr>
+            <tr>
+              <td><code>grade_chart(records)</code></td>
+              <td>Builds A&ndash;F star chart (one <code>*</code> per student)</td>
+              <td>Nested <code>for</code> loops</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+    </details>
+  </div>
+
+  <script src="app.js"></script>
+</body>
+</html>
